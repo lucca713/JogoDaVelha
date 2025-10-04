@@ -7,6 +7,12 @@ function criarTabuleiro() {
 function Fazer_jogada(Tabuleiro, posicao_jogada, jogador) {
   NovoTabuleiro = [...Tabuleiro];
   NovoTabuleiro[posicao_jogada] = jogador;
+
+  console.log(`${NovoTabuleiro[0]}|${NovoTabuleiro[1]}|${NovoTabuleiro[2]} \n
+               -----------------------------------------------\n     
+               ${NovoTabuleiro[3]}|${NovoTabuleiro[4]}|${NovoTabuleiro[5]}\n
+               -----------------------------------------------\n
+               ${NovoTabuleiro[6]}|${NovoTabuleiro[7]}|${NovoTabuleiro[8]}`);
   return NovoTabuleiro;
 }
 
@@ -24,7 +30,7 @@ function VerificaVencedor(Tabuleiro, jogador) {
     diagonal2: [2, 4, 6],
   };
 
-  for (chave in Combinacoe) {
+  for (let chave in Combinacoe) {
     let [a, b, c] = Combinacoe[chave];
     if (
       Tabuleiro[a] == jogador &&
@@ -32,12 +38,68 @@ function VerificaVencedor(Tabuleiro, jogador) {
       Tabuleiro[c] == jogador
     ) {
       return `Jogador ${jogador} venceu na ${chave}`;
-    } else {
-      return null;
     }
+  }
+  return null;
+}
+
+function verificaEmpate(Tabuleiro, jogador) {
+  return !Tabuleiro.includes(null);
+}
+
+function ObterJogadasDisponiveis(Tabuleiro) {
+  const jgdDisponivel = [];
+  let aux = 0;
+  for (i of Tabuleiro) {
+    if (Tabuleiro[i] == null) {
+      jgdDisponivel[aux] = i;
+      aux++;
+    }
+  }
+  return jgdDisponivel;
+}
+
+//Aqui vai comecar o miniMax
+function encontrarMelhorJogada(Tabuleiro) {
+  const jogadorHumano = "x";
+  const jogadorIa = "o";
+  let melhorNota;
+
+  if (VerificaVencedor(Tabuleiro, jogadorHumano)) {
+    return -10;
+  } else if (VerificaVencedor(Tabuleiro, jogadorIa)) {
+    return +10;
+  } else if (
+    verificaEmpate(Tabuleiro, jogadorHumano) &&
+    verificaEmpate(Tabuleiro, jogadorIa)
+  ) {
+    return 0;
+  }
+  let jogadasDisponiveis = ObterJogadasDisponiveis(Tabuleiro);
+
+  let jogadorAtual = prompt("Qual jogador da vez? ");
+  if (jogadorAtual === "x") {
+    melhorNota = -Infinity;
+  } else if (jogadorAtual === "o") {
+    melhorNota = +Infinity;
+  }
+
+  for (jogada of jogadasDisponiveis) {
+    Fazer_jogada(Tabuleiro, jogadasDisponiveis[jogada], jogadorAtual);
   }
 }
 
+/*
+const t1 = criarTabuleiro();
+
+console.log("escolha onde fazer a proxima jogada:");
+let pocisao = parseInt(prompt("posicao quer fazer a jogada?"));
+const jogador = "o";
+
+let jogada = Fazer_jogada(t1, pocisao, jogador);
+
+console.log(jogada);
+*/
 /*
 }
  if (            0     1    2    3     4     5      6     7    8
