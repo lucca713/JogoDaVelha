@@ -1,5 +1,7 @@
 function criarTabuleiro() {
   const Tabuleiro = [null, null, null, null, null, null, null, null, null];
+  const jogador_ia = 'o'
+  const jogador_humano = 'x'
 
   return Tabuleiro;
 }
@@ -43,14 +45,14 @@ function VerificaVencedor(Tabuleiro, jogador) {
   return null;
 }
 
-function verificaEmpate(Tabuleiro, jogador) {
+function verificaEmpate(Tabuleiro) {
   return !Tabuleiro.includes(null);
 }
 
 function ObterJogadasDisponiveis(Tabuleiro) {
   const jgdDisponivel = [];
   let aux = 0;
-  for (i of Tabuleiro) {
+  for (let i = 0; i<Tabuleiro.length; i++) {
     if (Tabuleiro[i] == null) {
       jgdDisponivel[aux] = i;
       aux++;
@@ -58,16 +60,28 @@ function ObterJogadasDisponiveis(Tabuleiro) {
   }
   return jgdDisponivel;
 }
-
+//x é ia e o é humano
 //Aqui vai comecar o miniMax
 function encontrarMelhorJogada(Tabuleiro) {
-  const jogadorHumano = "x";
-  const jogadorIa = "o";
-  let melhorNota;
+  let melhorNota = - Infinity
+  let melhorJogada
+  for(let jogada of ObterJogadasDisponiveis(Tabuleiro)){
+    const novoTabuleiro = Fazer_jogada(Tabuleiro, jogada, jogador_ia)
+    
+    let nota = MinMax(novoTabuleiro, false)
 
-  if (VerificaVencedor(Tabuleiro, jogadorHumano)) {
+    if(nota> melhorNota){
+      melhorNota = nota
+      melhorJogada = jogada
+    }
+  }
+  return melhorJogada
+}
+
+function MinMax(Tabuleiro, ehmaximizacao){
+   if (VerificaVencedor(Tabuleiro, jogadorHumano)) {
     return -10;
-  } else if (VerificaVencedor(Tabuleiro, jogadorIa)) {
+  } else if (VerificaVencedor(Tabuleiro, jogador_ia)) {
     return +10;
   } else if (
     verificaEmpate(Tabuleiro, jogadorHumano) &&
@@ -75,19 +89,26 @@ function encontrarMelhorJogada(Tabuleiro) {
   ) {
     return 0;
   }
-  let jogadasDisponiveis = ObterJogadasDisponiveis(Tabuleiro);
 
-  let jogadorAtual = prompt("Qual jogador da vez? ");
-  if (jogadorAtual === "x") {
-    melhorNota = -Infinity;
-  } else if (jogadorAtual === "o") {
-    melhorNota = +Infinity;
+  if(ehmaximizacao){
+    let melhorNota = -Infinity;
+    for(let jogada of ObterJogadasDisponiveis(Tabuleiro)){
+      const NovoTabuleiro = Fazer_jogada(Tabuleiro, jogada, jogador_ia)
+      let nota = MinMax(NovoTabuleiro, false)
+      melhorNota = Math.max(melhorNota, nota)
+    }
+    return melhorNota
+  }else{
+    let melhorNota = +Infinity
+    for(let jogada of ObterJogadasDisponiveis(Tabuleiro)){
+      const NovoTabuleiro = Fazer_jogada(Tabuleiro, jogada, jogador_humano)
+      let nota = MinMax(NovoTabuleiro, true)
+      melhorNota = Math.min(melhorNota, nota)
+    }
+    return melhorNota
   }
-
-  for (jogada of jogadasDisponiveis) {
-    Fazer_jogada(Tabuleiro, jogadasDisponiveis[jogada], jogadorAtual);
   }
-}
+  
 
 /*
 const t1 = criarTabuleiro();
